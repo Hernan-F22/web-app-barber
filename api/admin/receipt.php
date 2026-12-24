@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/config/db.php';
@@ -6,8 +7,8 @@ require_once dirname(__DIR__) . '/includes/helpers.php';
 
 ikiw_start_session();
 if (!ikiw_is_admin()) {
-    header('Location: ' . ikiw_url('admin/login.php'));
-    exit;
+  header('Location: ' . ikiw_url('admin/login.php'));
+  exit;
 }
 
 $type = trim((string)($_GET['type'] ?? 'booking'));
@@ -16,63 +17,67 @@ $pdo = get_db();
 
 $row = null;
 if ($type === 'ppob') {
-    $stmt = $pdo->prepare('SELECT * FROM ppob_orders WHERE id = :id LIMIT 1');
-    $stmt->execute([':id' => $id]);
-    $row = $stmt->fetch();
+  $stmt = $pdo->prepare('SELECT * FROM ppob_orders WHERE id = :id LIMIT 1');
+  $stmt->execute([':id' => $id]);
+  $row = $stmt->fetch();
 } else {
-    $type = 'booking';
-    $stmt = $pdo->prepare('SELECT * FROM bookings WHERE id = :id LIMIT 1');
-    $stmt->execute([':id' => $id]);
-    $row = $stmt->fetch();
+  $type = 'booking';
+  $stmt = $pdo->prepare('SELECT * FROM bookings WHERE id = :id LIMIT 1');
+  $stmt->execute([':id' => $id]);
+  $row = $stmt->fetch();
 }
 
 if (!$row) {
-    http_response_code(404);
-    exit('Data transaksi tidak ditemukan.');
+  http_response_code(404);
+  exit('Data transaksi tidak ditemukan.');
 }
 
 $waLines = [
-    "STRUK " . APP_NAME,
-    "----------------------------",
+  "STRUK " . APP_NAME,
+  "----------------------------",
 ];
 $customerWa = preg_replace('/\D+/', '', (string)($row['customer_wa'] ?? ''));
 
 if ($type === 'booking') {
-    $waLines[] = "Kode: " . $row['booking_code'];
-    $waLines[] = "Pelanggan: " . $row['customer_name'];
-    $waLines[] = "Layanan: " . $row['service_name'];
-    $waLines[] = "Mode: " . ($row['service_type'] === 'home_service' ? 'Siap Panggilan' : 'Studio');
-    $waLines[] = "Jadwal: " . $row['booking_date'] . " • " . $row['booking_time'] . " WIB";
-    if ((int)$row['shipping_fee'] > 0) {
-        $waLines[] = "Ongkir: " . ikiw_rupiah((int)$row['shipping_fee']);
-    }
-    $waLines[] = "Total: " . ikiw_rupiah((int)$row['estimated_price']);
-    $waLines[] = "Status: " . strtoupper((string)$row['status']);
+  $waLines[] = "Kode: " . $row['booking_code'];
+  $waLines[] = "Pelanggan: " . $row['customer_name'];
+  $waLines[] = "Layanan: " . $row['service_name'];
+  $waLines[] = "Mode: " . ($row['service_type'] === 'home_service' ? 'Siap Panggilan' : 'Studio');
+  $waLines[] = "Jadwal: " . $row['booking_date'] . " • " . $row['booking_time'] . " WIB";
+  if ((int)$row['shipping_fee'] > 0) {
+    $waLines[] = "Ongkir: " . ikiw_rupiah((int)$row['shipping_fee']);
+  }
+  $waLines[] = "Total: " . ikiw_rupiah((int)$row['estimated_price']);
+  $waLines[] = "Status: " . strtoupper((string)$row['status']);
 } else {
-    $waLines[] = "Kode: " . $row['order_code'];
-    $waLines[] = "Kategori: " . $row['category'];
-    $waLines[] = "Produk: " . $row['product_name'];
-    $waLines[] = "No. Tujuan/ID: " . $row['target_number'];
-    $waLines[] = "Nominal: " . ikiw_rupiah((int)$row['amount']);
-    $waLines[] = "Admin: " . ikiw_rupiah((int)$row['admin_fee']);
-    $waLines[] = "Total: " . ikiw_rupiah((int)$row['total_amount']);
-    $waLines[] = "Status: " . strtoupper((string)$row['status']);
+  $waLines[] = "Kode: " . $row['order_code'];
+  $waLines[] = "Kategori: " . $row['category'];
+  $waLines[] = "Produk: " . $row['product_name'];
+  $waLines[] = "No. Tujuan/ID: " . $row['target_number'];
+  $waLines[] = "Nominal: " . ikiw_rupiah((int)$row['amount']);
+  $waLines[] = "Admin: " . ikiw_rupiah((int)$row['admin_fee']);
+  $waLines[] = "Total: " . ikiw_rupiah((int)$row['total_amount']);
+  $waLines[] = "Status: " . strtoupper((string)$row['status']);
 }
 $waLines[] = "----------------------------";
 $waLines[] = "Terima kasih telah menggunakan layanan kami!";
 
 $waHref = $customerWa !== ''
-    ? 'https://wa.me/' . $customerWa . '?text=' . rawurlencode(implode("\n", $waLines))
-    : '';
+  ? 'https://wa.me/' . $customerWa . '?text=' . rawurlencode(implode("\n", $waLines))
+  : '';
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Struk <?= ikiw_e($type === 'booking' ? $row['booking_code'] : $row['order_code']) ?> — <?= ikiw_e(APP_NAME) ?></title>
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       padding: 24px 12px;
@@ -80,6 +85,7 @@ $waHref = $customerWa !== ''
       background: #0F2238;
       color: #111;
     }
+
     .receipt {
       width: 300px;
       max-width: 100%;
@@ -87,18 +93,55 @@ $waHref = $customerWa !== ''
       background: #fff;
       padding: 18px 16px;
       border-radius: 6px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       font-size: 12px;
       line-height: 1.5;
     }
-    .center { text-align: center; }
-    .logo { width: 58px; height: 58px; border-radius: 50%; margin: 0 auto 6px; display: block; object-fit: cover; }
-    h1 { font-size: 14px; margin: 0 0 2px; }
-    .muted { color: #555; font-size: 11px; }
-    .line { border-top: 1px dashed #333; margin: 10px 0; }
-    .row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; }
-    .row strong { text-align: right; }
-    .total { font-size: 14px; font-weight: bold; }
+
+    .center {
+      text-align: center;
+    }
+
+    .logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      display: block;
+      object-fit: cover;
+    }
+
+    h1 {
+      font-size: 14px;
+      margin: 0 0 2px;
+    }
+
+    .muted {
+      color: #555;
+      font-size: 11px;
+    }
+
+    .line {
+      border-top: 1px dashed #333;
+      margin: 10px 0;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .row strong {
+      text-align: right;
+    }
+
+    .total {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
     .actions {
       width: 300px;
       max-width: 100%;
@@ -108,6 +151,7 @@ $waHref = $customerWa !== ''
       flex-wrap: wrap;
       justify-content: center;
     }
+
     .btn {
       padding: 9px 14px;
       border-radius: 8px;
@@ -118,16 +162,41 @@ $waHref = $customerWa !== ''
       font-size: 13px;
       font-weight: 700;
     }
-    .btn-print { background: #D4AF37; color: #0F2238; }
-    .btn-wa { background: #16A34A; color: #fff; }
-    .btn-back { background: #1E3A5F; color: #fff; }
+
+    .btn-print {
+      background: #D4AF37;
+      color: #0F2238;
+    }
+
+    .btn-wa {
+      background: #16A34A;
+      color: #fff;
+    }
+
+    .btn-back {
+      background: #1E3A5F;
+      color: #fff;
+    }
+
     @media print {
-      body { background: #fff; padding: 0; }
-      .receipt { box-shadow: none; width: 58mm; padding: 4mm; }
-      .actions { display: none; }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .receipt {
+        box-shadow: none;
+        width: 58mm;
+        padding: 4mm;
+      }
+
+      .actions {
+        display: none;
+      }
     }
   </style>
 </head>
+
 <body>
   <div class="receipt">
     <div class="center">
@@ -187,4 +256,5 @@ $waHref = $customerWa !== ''
     <a href="<?= ikiw_e(ikiw_url('admin/dashboard.php')) ?>" class="btn btn-back">Kembali</a>
   </div>
 </body>
+
 </html>

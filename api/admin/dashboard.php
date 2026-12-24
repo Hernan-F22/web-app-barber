@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/config/db.php';
@@ -6,8 +7,8 @@ require_once dirname(__DIR__) . '/includes/helpers.php';
 
 ikiw_start_session();
 if (!ikiw_is_admin()) {
-    header('Location: ' . ikiw_url('admin/login.php'));
-    exit;
+  header('Location: ' . ikiw_url('admin/login.php'));
+  exit;
 }
 
 $pageTitle = 'Dashboard Admin — ' . APP_NAME;
@@ -22,10 +23,16 @@ $weekStart = date('Y-m-d', strtotime('-6 days'));
 $monthStart = date('Y-m-01');
 
 $summary = [
-    'bookings_today' => 0, 'bookings_pending' => 0,
-    'studio_rev_today' => 0, 'home_rev_today' => 0,
-    'ppob_today' => 0, 'ppob_rev_today' => 0, 'ppob_fee_today' => 0,
-    'rev_week' => 0, 'rev_month' => 0, 'ppob_fee_month' => 0,
+  'bookings_today' => 0,
+  'bookings_pending' => 0,
+  'studio_rev_today' => 0,
+  'home_rev_today' => 0,
+  'ppob_today' => 0,
+  'ppob_rev_today' => 0,
+  'ppob_fee_today' => 0,
+  'rev_week' => 0,
+  'rev_month' => 0,
+  'ppob_fee_month' => 0,
 ];
 $services = [];
 $bookings = [];
@@ -34,41 +41,53 @@ $gallery = [];
 $testimonials = [];
 $logs = [];
 $settings = [
-    'store_open' => '1', 'closed_note' => '', 'open_time' => '09:00',
-    'close_time' => '21:00', 'slot_interval' => '30',
+  'store_open' => '1',
+  'closed_note' => '',
+  'open_time' => '09:00',
+  'close_time' => '21:00',
+  'slot_interval' => '30',
 ];
 $dbError = null;
 
 try {
-    $pdo = get_db();
-    $settings = ikiw_get_settings($pdo);
+  $pdo = get_db();
+  $settings = ikiw_get_settings($pdo);
 
-    $summary['bookings_today'] = (int)$pdo->query("SELECT COUNT(*) FROM bookings WHERE booking_date = '{$today}'")->fetchColumn();
-    $summary['bookings_pending'] = (int)$pdo->query("SELECT COUNT(*) FROM bookings WHERE status IN ('menunggu','dikonfirmasi','proses')")->fetchColumn();
-    $summary['studio_rev_today'] = (int)$pdo->query("SELECT COALESCE(SUM(estimated_price),0) FROM bookings WHERE booking_date = '{$today}' AND status = 'selesai' AND service_type = 'studio'")->fetchColumn();
-    $summary['home_rev_today'] = (int)$pdo->query("SELECT COALESCE(SUM(estimated_price),0) FROM bookings WHERE booking_date = '{$today}' AND status = 'selesai' AND service_type = 'home_service'")->fetchColumn();
+  $summary['bookings_today'] = (int)$pdo->query("SELECT COUNT(*) FROM bookings WHERE booking_date = '{$today}'")->fetchColumn();
+  $summary['bookings_pending'] = (int)$pdo->query("SELECT COUNT(*) FROM bookings WHERE status IN ('menunggu','dikonfirmasi','proses')")->fetchColumn();
+  $summary['studio_rev_today'] = (int)$pdo->query("SELECT COALESCE(SUM(estimated_price),0) FROM bookings WHERE booking_date = '{$today}' AND status = 'selesai' AND service_type = 'studio'")->fetchColumn();
+  $summary['home_rev_today'] = (int)$pdo->query("SELECT COALESCE(SUM(estimated_price),0) FROM bookings WHERE booking_date = '{$today}' AND status = 'selesai' AND service_type = 'home_service'")->fetchColumn();
 
-    $summary['ppob_today'] = (int)$pdo->query("SELECT COUNT(*) FROM ppob_orders WHERE DATE(created_at) = '{$today}'")->fetchColumn();
-    $summary['ppob_rev_today'] = (int)$pdo->query("SELECT COALESCE(SUM(total_amount),0) FROM ppob_orders WHERE DATE(created_at) = '{$today}' AND status = 'sukses'")->fetchColumn();
-    $summary['ppob_fee_today'] = (int)$pdo->query("SELECT COALESCE(SUM(admin_fee),0) FROM ppob_orders WHERE DATE(created_at) = '{$today}' AND status = 'sukses'")->fetchColumn();
+  $summary['ppob_today'] = (int)$pdo->query("SELECT COUNT(*) FROM ppob_orders WHERE DATE(created_at) = '{$today}'")->fetchColumn();
+  $summary['ppob_rev_today'] = (int)$pdo->query("SELECT COALESCE(SUM(total_amount),0) FROM ppob_orders WHERE DATE(created_at) = '{$today}' AND status = 'sukses'")->fetchColumn();
+  $summary['ppob_fee_today'] = (int)$pdo->query("SELECT COALESCE(SUM(admin_fee),0) FROM ppob_orders WHERE DATE(created_at) = '{$today}' AND status = 'sukses'")->fetchColumn();
 
-    $bkWeek = (int)$pdo->query("SELECT COALESCE(SUM(estimated_price),0) FROM bookings WHERE booking_date >= '{$weekStart}' AND status = 'selesai'")->fetchColumn();
-    $ppWeek = (int)$pdo->query("SELECT COALESCE(SUM(total_amount),0) FROM ppob_orders WHERE DATE(created_at) >= '{$weekStart}' AND status = 'sukses'")->fetchColumn();
-    $summary['rev_week'] = $bkWeek + $ppWeek;
+  $bkWeek = (int)$pdo->query("SELECT COALESCE(SUM(estimated_price),0) FROM bookings WHERE booking_date >= '{$weekStart}' AND status = 'selesai'")->fetchColumn();
+  $ppWeek = (int)$pdo->query("SELECT COALESCE(SUM(total_amount),0) FROM ppob_orders WHERE DATE(created_at) >= '{$weekStart}' AND status = 'sukses'")->fetchColumn();
+  $summary['rev_week'] = $bkWeek + $ppWeek;
 
-    $bkMonth = (int)$pdo->query("SELECT COALESCE(SUM(estimated_price),0) FROM bookings WHERE booking_date >= '{$monthStart}' AND status = 'selesai'")->fetchColumn();
-    $ppMonth = (int)$pdo->query("SELECT COALESCE(SUM(total_amount),0) FROM ppob_orders WHERE DATE(created_at) >= '{$monthStart}' AND status = 'sukses'")->fetchColumn();
-    $summary['rev_month'] = $bkMonth + $ppMonth;
-    $summary['ppob_fee_month'] = (int)$pdo->query("SELECT COALESCE(SUM(admin_fee),0) FROM ppob_orders WHERE DATE(created_at) >= '{$monthStart}' AND status = 'sukses'")->fetchColumn();
+  $bkMonth = (int)$pdo->query("SELECT COALESCE(SUM(estimated_price),0) FROM bookings WHERE booking_date >= '{$monthStart}' AND status = 'selesai'")->fetchColumn();
+  $ppMonth = (int)$pdo->query("SELECT COALESCE(SUM(total_amount),0) FROM ppob_orders WHERE DATE(created_at) >= '{$monthStart}' AND status = 'sukses'")->fetchColumn();
+  $summary['rev_month'] = $bkMonth + $ppMonth;
+  $summary['ppob_fee_month'] = (int)$pdo->query("SELECT COALESCE(SUM(admin_fee),0) FROM ppob_orders WHERE DATE(created_at) >= '{$monthStart}' AND status = 'sukses'")->fetchColumn();
 
-    $services = $pdo->query('SELECT * FROM services ORDER BY group_type ASC, sort_order ASC, id ASC')->fetchAll();
-    $bookings = $pdo->query('SELECT * FROM bookings ORDER BY FIELD(status, "proses", "dikonfirmasi", "menunggu", "selesai", "batal"), booking_date DESC, booking_time ASC, id DESC LIMIT 150')->fetchAll();
-    $ppobOrders = $pdo->query('SELECT * FROM ppob_orders ORDER BY id DESC LIMIT 150')->fetchAll();
-    try { $gallery = $pdo->query('SELECT * FROM gallery ORDER BY sort_order ASC, id ASC')->fetchAll(); } catch (Throwable) {}
-    try { $testimonials = $pdo->query('SELECT * FROM testimonials ORDER BY id DESC LIMIT 100')->fetchAll(); } catch (Throwable) {}
-    try { $logs = $pdo->query('SELECT * FROM activity_logs ORDER BY id DESC LIMIT 40')->fetchAll(); } catch (Throwable) {}
+  $services = $pdo->query('SELECT * FROM services ORDER BY group_type ASC, sort_order ASC, id ASC')->fetchAll();
+  $bookings = $pdo->query('SELECT * FROM bookings ORDER BY FIELD(status, "proses", "dikonfirmasi", "menunggu", "selesai", "batal"), booking_date DESC, booking_time ASC, id DESC LIMIT 150')->fetchAll();
+  $ppobOrders = $pdo->query('SELECT * FROM ppob_orders ORDER BY id DESC LIMIT 150')->fetchAll();
+  try {
+    $gallery = $pdo->query('SELECT * FROM gallery ORDER BY sort_order ASC, id ASC')->fetchAll();
+  } catch (Throwable) {
+  }
+  try {
+    $testimonials = $pdo->query('SELECT * FROM testimonials ORDER BY id DESC LIMIT 100')->fetchAll();
+  } catch (Throwable) {
+  }
+  try {
+    $logs = $pdo->query('SELECT * FROM activity_logs ORDER BY id DESC LIMIT 40')->fetchAll();
+  } catch (Throwable) {
+  }
 } catch (Throwable $e) {
-    $dbError = $e->getMessage();
+  $dbError = $e->getMessage();
 }
 
 $totalRevToday = $summary['studio_rev_today'] + $summary['home_rev_today'] + $summary['ppob_rev_today'];
@@ -175,14 +194,16 @@ require dirname(__DIR__) . '/includes/header.php';
           </thead>
           <tbody>
             <?php if (empty($bookings)): ?>
-              <tr><td colspan="7" class="empty-state">Belum ada data booking.</td></tr>
+              <tr>
+                <td colspan="7" class="empty-state">Belum ada data booking.</td>
+              </tr>
             <?php else: ?>
               <?php foreach ($bookings as $b): ?>
                 <?php
-                  $cleanWa = preg_replace('/\D+/', '', (string)$b['customer_wa']);
-                  $waMsg = rawurlencode("Halo {$b['customer_name']}, update booking {$b['booking_code']} ({$b['service_name']} pada {$b['booking_date']} {$b['booking_time']} WIB): Status saat ini *" . strtoupper($b['status']) . "*. Total: " . ikiw_rupiah((int)$b['estimated_price']) . ". Terima kasih — " . APP_NAME);
-                  $waHref = "https://wa.me/{$cleanWa}?text={$waMsg}";
-                  $receiptUrl = ikiw_url('admin/receipt.php?type=booking&id=' . (int)$b['id']);
+                $cleanWa = preg_replace('/\D+/', '', (string)$b['customer_wa']);
+                $waMsg = rawurlencode("Halo {$b['customer_name']}, update booking {$b['booking_code']} ({$b['service_name']} pada {$b['booking_date']} {$b['booking_time']} WIB): Status saat ini *" . strtoupper($b['status']) . "*. Total: " . ikiw_rupiah((int)$b['estimated_price']) . ". Terima kasih — " . APP_NAME);
+                $waHref = "https://wa.me/{$cleanWa}?text={$waMsg}";
+                $receiptUrl = ikiw_url('admin/receipt.php?type=booking&id=' . (int)$b['id']);
                 ?>
                 <tr
                   data-row-id="<?= (int)$b['id'] ?>"
@@ -201,7 +222,8 @@ require dirname(__DIR__) . '/includes/header.php';
                       <?= (int)$b['shipping_fee'] > 0 ? ' (+Ongkir ' . ikiw_e(ikiw_rupiah((int)$b['shipping_fee'])) . ')' : '' ?>
                     </div>
                   </td>
-                  <td><?= ikiw_e($b['booking_date']) ?><div class="form-hint"><?= ikiw_e($b['booking_time']) ?> WIB</div></td>
+                  <td><?= ikiw_e($b['booking_date']) ?><div class="form-hint"><?= ikiw_e($b['booking_time']) ?> WIB</div>
+                  </td>
                   <td><?= ikiw_e(ikiw_rupiah((int)$b['estimated_price'])) ?></td>
                   <td>
                     <select class="status-select js-bk-status" data-id="<?= (int)$b['id'] ?>">
@@ -256,14 +278,16 @@ require dirname(__DIR__) . '/includes/header.php';
           </thead>
           <tbody>
             <?php if (empty($ppobOrders)): ?>
-              <tr><td colspan="7" class="empty-state">Belum ada pesanan PPOB.</td></tr>
+              <tr>
+                <td colspan="7" class="empty-state">Belum ada pesanan PPOB.</td>
+              </tr>
             <?php else: ?>
               <?php foreach ($ppobOrders as $p): ?>
                 <?php
-                  $cleanWa = preg_replace('/\D+/', '', (string)($p['customer_wa'] ?? ''));
-                  $receiptUrl = ikiw_url('admin/receipt.php?type=ppob&id=' . (int)$p['id']);
-                  $waMsg = rawurlencode("Halo, update pesanan PPOB {$p['order_code']} ({$p['product_name']} - {$p['target_number']}): Status *" . strtoupper($p['status']) . "*. Total: " . ikiw_rupiah((int)$p['total_amount']) . ". Terima kasih — " . APP_NAME);
-                  $waHref = $cleanWa !== '' ? "https://wa.me/{$cleanWa}?text={$waMsg}" : '';
+                $cleanWa = preg_replace('/\D+/', '', (string)($p['customer_wa'] ?? ''));
+                $receiptUrl = ikiw_url('admin/receipt.php?type=ppob&id=' . (int)$p['id']);
+                $waMsg = rawurlencode("Halo, update pesanan PPOB {$p['order_code']} ({$p['product_name']} - {$p['target_number']}): Status *" . strtoupper($p['status']) . "*. Total: " . ikiw_rupiah((int)$p['total_amount']) . ". Terima kasih — " . APP_NAME);
+                $waHref = $cleanWa !== '' ? "https://wa.me/{$cleanWa}?text={$waMsg}" : '';
                 ?>
                 <tr
                   data-row-id="<?= (int)$p['id'] ?>"
@@ -311,7 +335,15 @@ require dirname(__DIR__) . '/includes/header.php';
       <div class="table-wrap">
         <table class="data-table">
           <thead>
-            <tr><th>Grup</th><th>Kategori</th><th>Nama Item</th><th>Mode</th><th>Harga</th><th>Aktif</th><th>Aksi</th></tr>
+            <tr>
+              <th>Grup</th>
+              <th>Kategori</th>
+              <th>Nama Item</th>
+              <th>Mode</th>
+              <th>Harga</th>
+              <th>Aktif</th>
+              <th>Aksi</th>
+            </tr>
           </thead>
           <tbody>
             <?php foreach ($services as $s): ?>
@@ -372,11 +404,19 @@ require dirname(__DIR__) . '/includes/header.php';
 
           <div class="table-wrap">
             <table class="data-table" style="min-width:420px;">
-              <thead><tr><th>Model</th><th>Kategori</th><th>Aksi</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Kategori</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
               <tbody>
                 <?php foreach ($gallery as $g): ?>
                   <tr>
-                    <td><strong><?= ikiw_e($g['title']) ?></strong><div class="form-hint"><?= ikiw_e($g['description'] ?? '') ?></div></td>
+                    <td><strong><?= ikiw_e($g['title']) ?></strong>
+                      <div class="form-hint"><?= ikiw_e($g['description'] ?? '') ?></div>
+                    </td>
                     <td><?= ikiw_e($g['category']) ?></td>
                     <td><button type="button" class="btn btn-danger btn-sm js-gal-delete" data-id="<?= (int)$g['id'] ?>">Hapus</button></td>
                   </tr>
@@ -393,10 +433,18 @@ require dirname(__DIR__) . '/includes/header.php';
           </div>
           <div class="table-wrap">
             <table class="data-table" style="min-width:420px;">
-              <thead><tr><th>Pelanggan &amp; Ulasan</th><th>Tampil</th><th>Aksi</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Pelanggan &amp; Ulasan</th>
+                  <th>Tampil</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
               <tbody>
                 <?php if (empty($testimonials)): ?>
-                  <tr><td colspan="3" class="empty-state">Belum ada testimoni.</td></tr>
+                  <tr>
+                    <td colspan="3" class="empty-state">Belum ada testimoni.</td>
+                  </tr>
                 <?php else: ?>
                   <?php foreach ($testimonials as $t): ?>
                     <tr>
@@ -466,7 +514,9 @@ require dirname(__DIR__) . '/includes/header.php';
 
         <div class="form-grid" style="gap:20px;">
           <div class="panel-card">
-            <div class="panel-head"><h3>Profil Admin</h3></div>
+            <div class="panel-head">
+              <h3>Profil Admin</h3>
+            </div>
             <form id="profileForm" class="form-grid">
               <div class="form-group">
                 <label for="profName">Nama Tampilan</label>
@@ -481,7 +531,9 @@ require dirname(__DIR__) . '/includes/header.php';
           </div>
 
           <div class="panel-card">
-            <div class="panel-head"><h3>Ganti Password Admin</h3></div>
+            <div class="panel-head">
+              <h3>Ganti Password Admin</h3>
+            </div>
             <form id="changePasswordForm" class="form-grid" autocomplete="off">
               <div class="form-group">
                 <label for="currentPassword">Password Lama <span class="req">*</span></label>
@@ -512,10 +564,19 @@ require dirname(__DIR__) . '/includes/header.php';
       </div>
       <div class="table-wrap">
         <table class="data-table">
-          <thead><tr><th>Waktu</th><th>Admin</th><th>Aksi</th><th>Detail</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Admin</th>
+              <th>Aksi</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
           <tbody>
             <?php if (empty($logs)): ?>
-              <tr><td colspan="4" class="empty-state">Belum ada log aktivitas tercatat.</td></tr>
+              <tr>
+                <td colspan="4" class="empty-state">Belum ada log aktivitas tercatat.</td>
+              </tr>
             <?php else: ?>
               <?php foreach ($logs as $l): ?>
                 <tr>

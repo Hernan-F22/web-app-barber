@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/config/db.php';
@@ -51,9 +52,18 @@ if ($type === 'ppob') {
     $stmt->execute($params);
     foreach ($stmt->fetchAll() as $r) {
         fputcsv($out, [
-            $r['order_code'], $r['created_at'], $r['category'], $r['product_name'],
-            $r['target_number'], $r['customer_name'], $r['customer_wa'],
-            $r['amount'], $r['admin_fee'], $r['total_amount'], $r['status'], $r['notes']
+            $r['order_code'],
+            $r['created_at'],
+            $r['category'],
+            $r['product_name'],
+            $r['target_number'],
+            $r['customer_name'],
+            $r['customer_wa'],
+            $r['amount'],
+            $r['admin_fee'],
+            $r['total_amount'],
+            $r['status'],
+            $r['notes']
         ]);
     }
 } else {
@@ -77,9 +87,18 @@ if ($type === 'ppob') {
     $stmt->execute($params);
     foreach ($stmt->fetchAll() as $r) {
         fputcsv($out, [
-            $r['booking_code'], $r['booking_date'], $r['booking_time'], $r['customer_name'],
-            $r['customer_wa'], $r['service_type'], $r['service_name'], $r['address'],
-            $r['shipping_fee'], $r['estimated_price'], $r['status'], $r['notes']
+            $r['booking_code'],
+            $r['booking_date'],
+            $r['booking_time'],
+            $r['customer_name'],
+            $r['customer_wa'],
+            $r['service_type'],
+            $r['service_name'],
+            $r['address'],
+            $r['shipping_fee'],
+            $r['estimated_price'],
+            $r['status'],
+            $r['notes']
         ]);
     }
 }

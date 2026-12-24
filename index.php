@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 require_once __DIR__ . '/config/db.php';
@@ -15,58 +16,60 @@ $recentPpob = [];
 $galleryItems = [];
 $testimonials = [];
 $settings = [
-    'store_open'    => '1',
-    'closed_note'   => '',
-    'open_time'     => '09:00',
-    'close_time'    => '21:00',
-    'slot_interval' => '30',
+  'store_open'    => '1',
+  'closed_note'   => '',
+  'open_time'     => '09:00',
+  'close_time'    => '21:00',
+  'slot_interval' => '30',
 ];
 $dbError = null;
 
 try {
-    $pdo = get_db();
-    $settings = ikiw_get_settings($pdo);
+  $pdo = get_db();
+  $settings = ikiw_get_settings($pdo);
 
-    $svcStmt = $pdo->query(
-        'SELECT id, group_type, category, service_mode, name, description, price, duration_minutes, badge
+  $svcStmt = $pdo->query(
+    'SELECT id, group_type, category, service_mode, name, description, price, duration_minutes, badge
          FROM services
          WHERE is_active = 1
          ORDER BY sort_order ASC, id ASC'
-    );
-    foreach ($svcStmt->fetchAll() as $row) {
-        if ($row['group_type'] === 'barber') {
-            $barberServices[] = $row;
-        } else {
-            $ppobServices[] = $row;
-            if (!in_array($row['category'], $ppobCategories, true)) {
-                $ppobCategories[] = (string)$row['category'];
-            }
-        }
+  );
+  foreach ($svcStmt->fetchAll() as $row) {
+    if ($row['group_type'] === 'barber') {
+      $barberServices[] = $row;
+    } else {
+      $ppobServices[] = $row;
+      if (!in_array($row['category'], $ppobCategories, true)) {
+        $ppobCategories[] = (string)$row['category'];
+      }
     }
+  }
 
-    $recentBookings = $pdo->query(
-        'SELECT booking_code, service_name, customer_name, service_type, booking_date, booking_time, status
+  $recentBookings = $pdo->query(
+    'SELECT booking_code, service_name, customer_name, service_type, booking_date, booking_time, status
          FROM bookings
          ORDER BY FIELD(status, "proses", "dikonfirmasi", "menunggu", "selesai", "batal"), booking_date DESC, booking_time ASC, id DESC
          LIMIT 12'
-    )->fetchAll();
+  )->fetchAll();
 
-    $recentPpob = $pdo->query(
-        'SELECT order_code, category, product_name, target_number, total_amount, status, created_at
+  $recentPpob = $pdo->query(
+    'SELECT order_code, category, product_name, target_number, total_amount, status, created_at
          FROM ppob_orders
          ORDER BY id DESC
          LIMIT 12'
-    )->fetchAll();
+  )->fetchAll();
 
-    try {
-        $galleryItems = $pdo->query('SELECT * FROM gallery WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
-    } catch (Throwable) {}
+  try {
+    $galleryItems = $pdo->query('SELECT * FROM gallery WHERE is_active = 1 ORDER BY sort_order ASC, id ASC')->fetchAll();
+  } catch (Throwable) {
+  }
 
-    try {
-        $testimonials = $pdo->query('SELECT * FROM testimonials WHERE is_approved = 1 ORDER BY id DESC LIMIT 9')->fetchAll();
-    } catch (Throwable) {}
+  try {
+    $testimonials = $pdo->query('SELECT * FROM testimonials WHERE is_approved = 1 ORDER BY id DESC LIMIT 9')->fetchAll();
+  } catch (Throwable) {
+  }
 } catch (Throwable $e) {
-    $dbError = $e->getMessage();
+  $dbError = $e->getMessage();
 }
 
 $isStoreOpen = ($settings['store_open'] ?? '1') === '1';
@@ -139,19 +142,19 @@ require __DIR__ . '/includes/header.php';
   </section>
 
   <?php if (!$isStoreOpen): ?>
-  <div class="container">
-    <div class="db-alert" style="border-color:rgba(245,158,11,0.55); background:rgba(245,158,11,0.14); color:#FDE68A;">
-      <strong>Toko Sedang Tutup Sementara:</strong> <?= ikiw_e($settings['closed_note']) ?>
+    <div class="container">
+      <div class="db-alert" style="border-color:rgba(245,158,11,0.55); background:rgba(245,158,11,0.14); color:#FDE68A;">
+        <strong>Toko Sedang Tutup Sementara:</strong> <?= ikiw_e($settings['closed_note']) ?>
+      </div>
     </div>
-  </div>
   <?php endif; ?>
 
   <?php if ($dbError !== null): ?>
-  <div class="container">
-    <div class="db-alert">
-      <strong>Perhatian Database:</strong> <?= ikiw_e($dbError) ?>
+    <div class="container">
+      <div class="db-alert">
+        <strong>Perhatian Database:</strong> <?= ikiw_e($dbError) ?>
+      </div>
     </div>
-  </div>
   <?php endif; ?>
 
   <!-- CEK STATUS VIA KODE -->
@@ -191,9 +194,9 @@ require __DIR__ . '/includes/header.php';
       <div class="card-grid" id="barberGrid">
         <?php foreach ($barberServices as $svc): ?>
           <?php
-            $mode = (string)$svc['service_mode'];
-            $modeBadge = $mode === 'home_service' ? 'Siap Panggilan' : ($mode === 'both' ? 'Studio / Panggil' : 'Studio');
-            $isHome = $mode === 'home_service';
+          $mode = (string)$svc['service_mode'];
+          $modeBadge = $mode === 'home_service' ? 'Siap Panggilan' : ($mode === 'both' ? 'Studio / Panggil' : 'Studio');
+          $isHome = $mode === 'home_service';
           ?>
           <article class="service-card" data-mode="<?= ikiw_e($mode) ?>">
             <div>
@@ -229,36 +232,36 @@ require __DIR__ . '/includes/header.php';
 
   <!-- GALERI MODEL RAMBUT -->
   <?php if (!empty($galleryItems)): ?>
-  <section class="section section-alt" id="galeri">
-    <div class="container">
-      <div class="section-head">
-        <div class="section-eyebrow">Inspirasi Gaya</div>
-        <h2 class="section-title">Galeri Model Rambut</h2>
-        <p class="section-desc">Referensi potongan favorit pelanggan Pangkas Rambut IKIW. Tunjukkan model yang Anda suka saat booking!</p>
+    <section class="section section-alt" id="galeri">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-eyebrow">Inspirasi Gaya</div>
+          <h2 class="section-title">Galeri Model Rambut</h2>
+          <p class="section-desc">Referensi potongan favorit pelanggan Pangkas Rambut IKIW. Tunjukkan model yang Anda suka saat booking!</p>
+        </div>
+        <div class="gallery-grid">
+          <?php foreach ($galleryItems as $item): ?>
+            <article class="gallery-card">
+              <div class="gallery-thumb">
+                <?php if (!empty($item['image_url'])): ?>
+                  <img src="<?= ikiw_e($item['image_url']) ?>" alt="<?= ikiw_e($item['title']) ?>" loading="lazy">
+                <?php else: ?>
+                  <div class="gallery-thumb-placeholder">
+                    <span class="icon" aria-hidden="true">✂️</span>
+                    <strong><?= ikiw_e($item['category']) ?></strong>
+                  </div>
+                <?php endif; ?>
+              </div>
+              <div class="gallery-body">
+                <span class="cat-tag ppob"><?= ikiw_e($item['category']) ?></span>
+                <h3><?= ikiw_e($item['title']) ?></h3>
+                <p><?= ikiw_e($item['description'] ?? 'Potongan rapi & presisi.') ?></p>
+              </div>
+            </article>
+          <?php endforeach; ?>
+        </div>
       </div>
-      <div class="gallery-grid">
-        <?php foreach ($galleryItems as $item): ?>
-          <article class="gallery-card">
-            <div class="gallery-thumb">
-              <?php if (!empty($item['image_url'])): ?>
-                <img src="<?= ikiw_e($item['image_url']) ?>" alt="<?= ikiw_e($item['title']) ?>" loading="lazy">
-              <?php else: ?>
-                <div class="gallery-thumb-placeholder">
-                  <span class="icon" aria-hidden="true">✂️</span>
-                  <strong><?= ikiw_e($item['category']) ?></strong>
-                </div>
-              <?php endif; ?>
-            </div>
-            <div class="gallery-body">
-              <span class="cat-tag ppob"><?= ikiw_e($item['category']) ?></span>
-              <h3><?= ikiw_e($item['title']) ?></h3>
-              <p><?= ikiw_e($item['description'] ?? 'Potongan rapi & presisi.') ?></p>
-            </div>
-          </article>
-        <?php endforeach; ?>
-      </div>
-    </div>
-  </section>
+    </section>
   <?php endif; ?>
 
   <!-- KATALOG PPOB DENGAN LIVE FILTER -->
@@ -534,13 +537,15 @@ require __DIR__ . '/includes/header.php';
               </thead>
               <tbody id="bookingQueueBody">
                 <?php if (empty($recentBookings)): ?>
-                  <tr><td colspan="5" class="empty-state">Belum ada antrean booking.</td></tr>
+                  <tr>
+                    <td colspan="5" class="empty-state">Belum ada antrean booking.</td>
+                  </tr>
                 <?php else: ?>
                   <?php foreach ($recentBookings as $b): ?>
                     <?php
-                      $parts = preg_split('/\s+/', trim((string)$b['customer_name'])) ?: [];
-                      $masked = ($parts[0] ?? 'Pelanggan') . (count($parts) > 1 ? ' ' . strtoupper(substr($parts[1], 0, 1)) . '.' : '');
-                      $st = ikiw_status_meta((string)$b['status']);
+                    $parts = preg_split('/\s+/', trim((string)$b['customer_name'])) ?: [];
+                    $masked = ($parts[0] ?? 'Pelanggan') . (count($parts) > 1 ? ' ' . strtoupper(substr($parts[1], 0, 1)) . '.' : '');
+                    $st = ikiw_status_meta((string)$b['status']);
                     ?>
                     <tr>
                       <td class="mono"><?= ikiw_e($b['booking_code']) ?></td>
@@ -549,7 +554,8 @@ require __DIR__ . '/includes/header.php';
                         <?= ikiw_e($b['service_name']) ?>
                         <div class="form-hint"><?= $b['service_type'] === 'home_service' ? 'Siap Panggilan' : 'Studio' ?></div>
                       </td>
-                      <td><?= ikiw_e($b['booking_date']) ?><div class="form-hint"><?= ikiw_e($b['booking_time']) ?> WIB</div></td>
+                      <td><?= ikiw_e($b['booking_date']) ?><div class="form-hint"><?= ikiw_e($b['booking_time']) ?> WIB</div>
+                      </td>
                       <td><span class="badge <?= ikiw_e($st['class']) ?>"><?= ikiw_e($st['label']) ?></span></td>
                     </tr>
                   <?php endforeach; ?>
@@ -577,7 +583,9 @@ require __DIR__ . '/includes/header.php';
               </thead>
               <tbody id="ppobHistoryBody">
                 <?php if (empty($recentPpob)): ?>
-                  <tr><td colspan="5" class="empty-state">Belum ada riwayat pesanan PPOB.</td></tr>
+                  <tr>
+                    <td colspan="5" class="empty-state">Belum ada riwayat pesanan PPOB.</td>
+                  </tr>
                 <?php else: ?>
                   <?php foreach ($recentPpob as $p): ?>
                     <?php $st = ikiw_status_meta((string)$p['status']); ?>

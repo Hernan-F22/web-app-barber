@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 /**
@@ -31,7 +32,7 @@ if (!function_exists('ikiw_load_env')) {
             if (
                 strlen($val) >= 2 &&
                 (($val[0] === '"' && $val[strlen($val) - 1] === '"') ||
-                 ($val[0] === "'" && $val[strlen($val) - 1] === "'"))
+                    ($val[0] === "'" && $val[strlen($val) - 1] === "'"))
             ) {
                 $val = substr($val, 1, -1);
             }

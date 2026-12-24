@@ -1,4 +1,5 @@
 <?php
+
 /** @var string $pageTitle */
 /** @var string $activeNav */
 $pageTitle = $pageTitle ?? APP_NAME;
@@ -11,6 +12,7 @@ $waHref = "https://wa.me/{$waNumber}?text={$defaultWaText}";
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,6 +26,7 @@ $waHref = "https://wa.me/{$waNumber}?text={$defaultWaText}";
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= ikiw_e($cssUrl) ?>?v=2.0">
 </head>
+
 <body class="<?= ikiw_e($bodyClass ?? '') ?>">
   <!-- Animated Barber Pole Top Ribbon -->
   <div class="barber-pole-strip" aria-hidden="true"></div>
