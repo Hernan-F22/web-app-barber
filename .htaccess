@@ -1,0 +1,7 @@
+# Custom 404 page for Apache (XAMPP)
+ErrorDocument 404 /barber_ikiw/404.php
+
+# Protect sensitive files
+<FilesMatch "^\.(env|git|htaccess)">
+  Require all denied
+</FilesMatch>
