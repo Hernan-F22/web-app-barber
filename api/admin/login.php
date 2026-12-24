@@ -116,7 +116,7 @@ require dirname(__DIR__, 2) . '/includes/header.php';
     </form>
 
     <p class="form-hint" style="text-align:center; margin-top:16px;">
-      Default lokal: <code>admin</code> / <code>ikiwadmin123</code><br>
+      <!--Default lokal: <code>admin</code> / <code>ikiwadmin123</code><br> -->
       <a href="<?= ikiw_e(ikiw_url('index.php')) ?>" style="color:var(--gold-300);">← Kembali ke Beranda</a>
     </p>
   </div>
