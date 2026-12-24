@@ -80,7 +80,7 @@ $pageTitle = 'Login Admin — ' . APP_NAME;
 $activeNav = 'home';
 $csrfToken = ikiw_csrf_token();
 
-require dirname(__DIR__) . '/includes/header.php';
+require dirname(__DIR__, 2) . '/includes/header.php';
 ?>
 
 <main class="auth-wrap">
@@ -122,4 +122,4 @@ require dirname(__DIR__) . '/includes/header.php';
   </div>
 </main>
 
-<?php require dirname(__DIR__) . '/includes/footer.php'; ?>
+<?php require dirname(__DIR__, 2) . '/includes/footer.php'; ?>

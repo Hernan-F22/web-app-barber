@@ -91,7 +91,7 @@ try {
 }
 
 $totalRevToday = $summary['studio_rev_today'] + $summary['home_rev_today'] + $summary['ppob_rev_today'];
-require dirname(__DIR__) . '/includes/header.php';
+require dirname(__DIR__, 2) . '/includes/header.php';
 ?>
 
 <main class="section" style="padding-top:34px;">
@@ -669,4 +669,4 @@ require dirname(__DIR__) . '/includes/header.php';
   </div>
 </div>
 
-<?php require dirname(__DIR__) . '/includes/footer.php'; ?>
+<?php require dirname(__DIR__, 2) . '/includes/footer.php'; ?>
