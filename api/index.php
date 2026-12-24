@@ -26,9 +26,11 @@ if ($trimmed === '/' || $trimmed === '/index.php') {
 }
 
 // 2. Folder Admin
+$adminDir = __DIR__ . '/admin';
+
 if ($trimmed === '/admin') {
-    chdir($rootDir . '/admin');
-    require $rootDir . '/admin/login.php';
+    chdir($adminDir);
+    require $adminDir . '/login.php';
     exit;
 }
 
@@ -40,9 +42,9 @@ $allowedAdminPages = [
 ];
 
 if (isset($allowedAdminPages[$trimmed])) {
-    $target = $rootDir . '/admin/' . $allowedAdminPages[$trimmed];
+    $target = $adminDir . '/' . $allowedAdminPages[$trimmed];
     if (is_file($target)) {
-        chdir($rootDir . '/admin');
+        chdir($adminDir);
         require $target;
         exit;
     }
